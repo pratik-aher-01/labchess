@@ -35,12 +35,14 @@
     For initial setup, copy config.example.js to config.js and add your project keys.
   -->
   <script type="module">
-    try {
-      const mod = await import('./config.js');
-      window._labchessConfig = mod.default || mod.config || mod;
-    } catch (e) {
-      console.info("[Config] Local config.js not found. Copy config.example.js to config.js.");
-    }
+    window._labchessConfigReady = import('./config.js')
+      .then(mod => { window._labchessConfig = mod.default || mod.config || mod; })
+      .catch(() => { console.warn("Multiplayer configuration unavailable"); })
+      .finally(() => {
+        if (!window._labchessConfig?.firebase?.apiKey) {
+          document.getElementById('conn-text').textContent = 'AI only';
+        }
+      });
   </script>
 </head>
 
@@ -50,9 +52,9 @@
   <canvas id="confetti-canvas"></canvas>
 
   <!-- Connection Status Pill (Global) -->
-  <aside class="connection-badge connected" id="connection-badge" role="status" aria-live="polite">
+  <aside class="connection-badge disconnected" id="connection-badge" role="status" aria-live="polite">
     <span class="conn-dot" aria-hidden="true"></span>
-    <span id="conn-text">Connected</span>
+    <span id="conn-text">Offline</span>
   </aside>
 
   <!-- ─── LOBBY SCREEN ─── -->
@@ -492,7 +494,7 @@
   <div id="toast" class="toast hidden" role="alert" aria-live="assertive"></div>
 
   <!-- ─── PRODUCTION BUNDLE ENTRY POINT ─── -->
-  <script type="module" src="dist/bundle.min.js?v=4.0"></script>
+  <script type="module" src="dist/bundle.min.js?v=4.1"></script>
 
 </body>
 </html>
