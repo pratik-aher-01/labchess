@@ -1,4 +1,5 @@
 {
+  "buildCommand": "node build-config.cjs && npm run build",
   "outputDirectory": ".",
   "headers": [
     {
