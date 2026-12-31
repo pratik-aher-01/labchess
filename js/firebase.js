@@ -54,10 +54,11 @@ export function initFirebase() {
 
   initPromise = (async () => {
     try {
+      await window._labchessConfigReady;
       const cfg = await getActiveConfig();
       if (!app) {
         if (!cfg.firebase || !cfg.firebase.apiKey) {
-          throw new Error("Firebase credentials missing. Please create config.js using config.example.js.");
+          throw new Error("Multiplayer is unavailable. You can still play against AI.");
         }
         app = initializeApp(cfg.firebase);
         auth = getAuth(app);
@@ -159,9 +160,8 @@ export function initFirebase() {
       return { app, auth, db, user: currentUser };
     } catch (err) {
       console.error("[Firebase] Initialization error:", err);
-      let fallbackUid = localStorage.getItem("labchess_fallback_uid") || ("anon_" + Math.random().toString(36).slice(2, 11));
-      currentUser = { uid: fallbackUid, isAnonymous: true };
-      return { app, auth, db, user: currentUser };
+      initPromise = null;
+      throw err;
     }
   })();
 
